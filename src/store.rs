@@ -258,7 +258,7 @@ pub struct Data {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default)]
 pub struct Crosshairs {
-    /// Keys of favourite crosshairs: "lib:<name>" for the built-in library, "my:<id>" for the user's own.
+    /// Keys of favourite crosshairs ("my:<id>").
     pub favorites: Vec<String>,
     pub custom: Vec<CustomCrosshair>,
 }
@@ -377,6 +377,9 @@ fn migrate(d: &mut Data) {
     }
     d.settings.background_dim = d.settings.background_dim.clamp(0.0, 0.9);
     d.settings.background_style = d.settings.background_style.sanitized();
+    // Favourites only ever point at the user's own crosshairs (there is no built-in library).
+    let own: Vec<String> = d.crosshairs.custom.iter().map(|c| format!("my:{}", c.id)).collect();
+    d.crosshairs.favorites.retain(|f| own.contains(f));
     for p in Platform::ALL {
         // Drop accidental duplicates (same id) keeping the first occurrence.
         let pd = d.platform_mut(p);

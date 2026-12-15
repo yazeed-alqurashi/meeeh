@@ -17,8 +17,8 @@ with a paid certificate. Choose **More info → Run anyway** if you trust this p
 
 - Switch Steam, Battle.net and Riot accounts in one click; favourites, search, drag to reorder.
 - Riot sign-in details are encrypted on your PC (Windows DPAPI) and never shown or logged.
-- **VALORANT crosshairs** (Riot Games page → Crosshairs): pro and community crosshairs with an exact
-  preview drawn from each import code, one-click copy, favourites, search and your own codes.
+- **VALORANT crosshairs** (Riot Games page → Crosshairs): save your own crosshair codes with names; each
+  gets an exact preview drawn from its code, one-click copy, favourites, search, editing and deletion.
 - Custom background with Smart fit, Fill, Fit and Center, zoom, position, brightness, blur and darkness,
   previewed live. Custom app icon.
 - Password-protected backups (AES-256).
@@ -41,11 +41,9 @@ The program is `target\release\meeeh.exe`. `cargo test --release` runs the tests
 A build made this way has no update source; official releases are built by GitHub Actions
 (`.github/workflows/release.yml`, see [RELEASING.md](RELEASING.md)).
 
-## Crosshair sources
+## Crosshair previews
 
-The built-in crosshair codes were copied verbatim from public pages (prosettings.net, pcgamesn.com,
-dexerto.com, allthings.how) in December 2026; each entry in `src/crosshair.rs` names its source.
-The code format follows the community documentation implemented by
+The crosshair code format follows the community documentation implemented by
 [Crosshair-Bridge](https://github.com/spartytech/Crosshair-Bridge). VALORANT is a trademark of Riot Games;
 meeeh is not affiliated with Riot Games, Valve or Blizzard.
 

@@ -1,4 +1,5 @@
-//! VALORANT crosshair profile codes: parsing, a pixel-exact preview, the built-in library and copying.
+//! VALORANT crosshair profile codes: parsing, a pixel-exact preview and copying. There is no built-in
+//! library: every crosshair is one the user added.
 //!
 //! Code format (community-documented; Riot has not published it): `0;` then `key;value` pairs, with the
 //! single tokens `P`, `A` and `S` starting the primary, aim-down-sights and sniper sections. Only the primary
@@ -209,69 +210,6 @@ pub fn rasterize(x: &Crosshair) -> (usize, Vec<u8>) {
     (n, rgba)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Kind {
-    Pro,
-    Community,
-}
-
-pub struct Preset {
-    pub name: &'static str,
-    /// Team as stated by the source, or "".
-    pub team: &'static str,
-    pub kind: Kind,
-    pub code: &'static str,
-    /// Where the exact code was found (checked December 2026); kept for provenance, checked by the tests.
-    #[allow(dead_code)]
-    pub source: &'static str,
-}
-
-const PS: &str = "prosettings.net";
-
-/// Pro and community crosshairs. Every code was copied verbatim from the listed source(s); entries with
-/// two sources appeared identically in both. Nothing here was written by hand.
-#[rustfmt::skip]
-pub const LIBRARY: &[Preset] = &[
-    Preset { name: "TenZ", team: "T1", kind: Kind::Pro, code: "0;s;1;P;c;5;o;0;0l;4;0o;0;0a;1;0f;0;1b;0;S;c;5;s;0.7;o;1", source: "prosettings.net/players/tenz (Dec 2026)" },
-    Preset { name: "aspas", team: "FUT Esports", kind: Kind::Pro, code: "0;P;h;0;0l;4;0o;0;0a;1;0f;0;1b;0", source: "prosettings.net/players/aspas (Dec 2026)" },
-    Preset { name: "Demon1", team: "NRG Esports", kind: Kind::Pro, code: "0;s;1;P;o;1;d;1;m;1;0b;0;1b;0", source: "prosettings.net, dexerto.com" },
-    Preset { name: "Boaster", team: "", kind: Kind::Pro, code: "0;s;1;P;c;1;o;1;d;1;0l;0;0o;2;0a;1;0f;0;1t;0;1l;0;1o;0;1a;0;S;c;1;o;1", source: "prosettings.net, pcgamesn.com, allthings.how" },
-    Preset { name: "Alfajer", team: "Fnatic", kind: Kind::Pro, code: "0;s;1;P;c;5;o;1;d;1;z;3;0b;0;1b;0;S;s;0.628;o;1", source: "pcgamesn.com, dexerto.com" },
-    Preset { name: "Jinggg", team: "", kind: Kind::Pro, code: "0;s;1;P;c;1;o;1;0t;1;0l;2;0o;2;0a;1;0f;0;1b;0;S;c;5", source: "pcgamesn.com, allthings.how" },
-    Preset { name: "Something", team: "Paper Rex", kind: Kind::Pro, code: "0;P;o;0.619;d;1;f;0;s;0;0t;1;0l;0;0o;2;0a;1;0f;0;1b;0", source: "prosettings.net, dexerto.com" },
-    Preset { name: "runi", team: "Cloud9", kind: Kind::Pro, code: "0;s;1;P;h;0;f;0;0t;1;0l;4;0v;4;0o;0;0a;1;0f;0;1b;0;S;d;0", source: "prosettings.net, dexerto.com" },
-    Preset { name: "nAts", team: "", kind: Kind::Pro, code: "0;P;c;1;o;1.000;0a;1.000;0l;2;0t;1;0o;2;0f;0;1b;0", source: "prosettings.net, pcgamesn.com" },
-    Preset { name: "Shanks", team: "Evil Geniuses", kind: Kind::Pro, code: "0;p;0;c;1;s;1;P;c;5;u;00DD00FF;h;0;f;0;m;1;0l;4;0v;3;0o;1;0a;0.317;0f;0;1l;3;1o;1;1a;0.616;1m;0;1f;0;A;c;4;o;0.515;m;1;0t;1;0l;3;0v;3;0o;1;0a;1;0f;0;1b;0;S;c;1;o;1", source: "prosettings.net, dexerto.com" },
-    Preset { name: "cauanzin", team: "LOUD", kind: Kind::Pro, code: "0;P;h;0;0l;3;0o;2;0a;1;0f;0;1b;0", source: "prosettings.net, dexerto.com" },
-    Preset { name: "tuyz", team: "LOUD", kind: Kind::Pro, code: "0;s;1;P;u;000000FF;h;0;f;0;m;1;0l;3;0v;3;0o;2;0a;1;0f;0;1b;0", source: "prosettings.net, dexerto.com" },
-    Preset { name: "tex", team: "Leviatán", kind: Kind::Pro, code: "0;s;1;P;h;0;d;1;z;1;m;1;0t;1;0l;3;0v;2;0g;1;0o;2;0a;1;0e;0.319;1t;0;1l;0;1o;0;1a;0;1m;0;1e;3;S;s;0.677;o;1", source: "prosettings.net, dexerto.com" },
-    Preset { name: "ScreaM", team: "", kind: Kind::Pro, code: "0;s;1;P;c;5;o;1;d;1;z;3;f;0;0t;6;0l;0;0a;1;0f;0;1b;0;S;c;6;s;0.949;o;1", source: PS },
-    Preset { name: "Derke", team: "", kind: Kind::Pro, code: "0;P;c;8;b;1;t;1;o;1;z;2;a;1;0t;2;0l;6;0v;6;0o;3;0a;0.8;0s;1;0e;1;1t;2;1l;2;1v;2;1o;10;1a;0.35;1s;1;1e;1;u;FFFFFF;d;1;h;1;0g;0;1g;0;0f;0;1f;1;0m;0;1m;1;0b;0;1b;0;m;0", source: PS },
-    Preset { name: "Chronicle", team: "", kind: Kind::Pro, code: "0;P;c;7;o;1;f;0;0t;1;0l;3;0v;3;0g;1;0o;2;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "Less", team: "", kind: Kind::Pro, code: "0;s;1;P;c;8;u;000000FF;h;0;b;1;f;0;0l;4;0o;0;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "Leo", team: "", kind: Kind::Pro, code: "0;P;h;0;0l;3;0o;0;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "cNed", team: "", kind: Kind::Pro, code: "0;s;1;P;h;0;f;0;0l;5;0o;0;0a;1;0f;0;1b;0;S;c;6;s;0.949;o;1", source: PS },
-    Preset { name: "f0rsakeN", team: "", kind: Kind::Pro, code: "0;s;1;P;c;8;u;000000FF;o;1;b;1;0t;3;0l;1;0v;0;0g;1;0o;0;0a;1;0f;0;1t;1;1l;4;1g;1;1o;0;1a;1;1m;0;1f;0;S;s;0.664;o;1", source: PS },
-    Preset { name: "ZmjjKK", team: "", kind: Kind::Pro, code: "0;s;1;P;c;7;u;000000FF;h;0;0l;3;0v;3;0g;1;0o;2;0a;1;0f;0;1b;0;S;c;0;s;1.2;o;1", source: PS },
-    Preset { name: "Kyedae", team: "", kind: Kind::Pro, code: "0;s;1;P;c;8;u;FFFFCCFF;h;0;b;1;f;0;0l;4;0o;0;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "tarik", team: "", kind: Kind::Pro, code: "0;s;1;P;o;1;d;1;f;0;0b;0;1b;0;S;d;0", source: PS },
-    Preset { name: "Mistic", team: "", kind: Kind::Pro, code: "0;P;o;1;0t;1;0l;2;0o;1;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "Magnum", team: "", kind: Kind::Pro, code: "0;s;1;P;u;000000FF;o;1;d;1;z;1;f;0;m;1;0t;1;0l;3;0v;3;0o;1;0a;1;0f;0;1b;0;S;c;5;t;000009FF;s;0.76;o;1", source: PS },
-    Preset { name: "Ethan", team: "", kind: Kind::Pro, code: "0;P;c;1;o;0.503;f;0;0t;1;0o;2;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "MaKo", team: "", kind: Kind::Pro, code: "0;s;1;P;c;1;o;1;f;0;0l;4;0a;1;0f;0;1t;0;1l;0;1o;0;1a;0;1m;0;1f;0", source: PS },
-    Preset { name: "qck", team: "", kind: Kind::Pro, code: "0;s;1;P;c;8;u;000000FF;h;0;b;1;f;0;0l;3;0o;0;0a;1;0f;0;1b;0;S;s;0", source: PS },
-    Preset { name: "Khalil", team: "", kind: Kind::Pro, code: "0;P;h;0;f;0;0l;4;0o;0;0a;1;0f;0;1t;0;1l;0;1o;0;1a;0;1m;0;1f;0", source: PS },
-    Preset { name: "SuperBusS", team: "", kind: Kind::Pro, code: "0;P;c;5;h;0;0l;4;0o;0;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "Box", team: "", kind: Kind::Community, code: "0;p;0;s;1;P;c;5;h;0;f;0;m;1;0t;5;0l;1;0o;2;0a;1;0e;0.847;1b;0;A;o;1;d;1;z;3;0b;0;1b;0;S;c;0;s;0.7;o;0.7", source: PS },
-    Preset { name: "Sniper", team: "", kind: Kind::Community, code: "0;P;c;1;h;0;d;1;z;3;f;0;0t;1;0l;17;0o;1;0a;1;0f;0;1b;0", source: PS },
-    Preset { name: "Small Dot", team: "", kind: Kind::Community, code: "0;P;c;8;b;1;t;1;o;1;z;1;a;1;0t;1;0l;1;0v;1;0o;0;0a;1;0s;1;0e;1;1t;2;1l;2;1v;2;1o;10;1a;0.35;1s;1;1e;1;u;FFFFFF;d;1;h;1;0g;0;1g;0;0f;0;1f;1;0m;0;1m;1;0b;1;1b;0;m;0", source: "allthings.how" },
-    Preset { name: "Among Us", team: "", kind: Kind::Community, code: "0;c;1;P;c;5;t;3;o;1;f;0;0t;10;0l;1;0v;0;0g;1;0o;4;0a;1;0f;0;1t;9;1o;0;1a;1;1m;0;1f;0", source: "pcgamesn.com, allthings.how" },
-    Preset { name: "Cat", team: "", kind: Kind::Community, code: "0;P;u;FC5A8DFF;h;0;d;1;z;3;f;0;m;1;0t;10;0l;0;0v;3;0g;1;0o;1;0a;1;0f;0;1t;9;1v;0;1g;1;1o;3;1a;1;1m;0;1f;0", source: "pcgamesn.com, allthings.how" },
-    Preset { name: "Flappy Bird", team: "", kind: Kind::Community, code: "0;P;c;1;t;3;o;1;f;0;0t;6;0l;20;0o;13;0a;1;0f;0;1t;9;1l;4;1o;9;1a;1;1m;0;1f;0", source: "pcgamesn.com, allthings.how" },
-    Preset { name: "Heart", team: "", kind: Kind::Community, code: "0;c;1;s;1;P;c;7;h;0;d;1;z;3;m;1;0t;4;0l;1;0o;2;0a;1;0f;0;1t;3;1l;1;1o;2;1a;1;1m;0;1f;0;S;b;1;c;8;t;000000FF;s;0.823;o;1", source: "pcgamesn.com, allthings.how" },
-    Preset { name: "Sunflower", team: "", kind: Kind::Community, code: "0;P;c;8;u;F0FF00FF;o;1;b;1;0t;8;0l;2;0v;2;0o;4;0a;1;0f;0;1o;5;1a;1;1m;0;1f;0", source: "pcgamesn.com, allthings.how" },
-];
-
 /// Puts text on the clipboard (plain Unicode text only).
 pub fn copy_text(owner: HWND, text: &str) -> bool {
     let w: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
@@ -336,21 +274,6 @@ mod tests {
         let cols: Vec<usize> = (0..n).filter(|&i| rows[t..=b].iter().any(|r| r.as_bytes()[i] != b'.')).collect();
         let (l, r) = (cols[0], cols[cols.len() - 1]);
         rows[t..=b].iter().map(|row| row[l..=r].to_string()).collect()
-    }
-
-    #[test]
-    fn every_library_code_parses_and_draws() {
-        for p in LIBRARY {
-            let x = parse(p.code).unwrap_or_else(|e| panic!("{}: {e}", p.name));
-            let (n, px) = rasterize(&x);
-            assert!(px.chunks(4).any(|q| q[3] > 0), "{} draws nothing", p.name);
-            assert!(n < 200, "{}: {n}px", p.name);
-        }
-        assert!(LIBRARY.iter().all(|p| !p.source.is_empty()), "every code needs its source");
-        let mut names: Vec<_> = LIBRARY.iter().map(|p| p.name).collect();
-        names.sort_unstable();
-        names.dedup();
-        assert_eq!(names.len(), LIBRARY.len(), "duplicate names");
     }
 
     #[test]

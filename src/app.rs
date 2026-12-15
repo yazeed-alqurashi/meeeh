@@ -84,7 +84,7 @@ pub(crate) enum Pending {
     CrossDelete(String),
 }
 
-/// One crosshair card: from the built-in library or the user's own.
+/// One crosshair card (one of the user's own crosshairs).
 pub(crate) struct CrossItem {
     pub key: String,
     pub name: String,
@@ -93,7 +93,7 @@ pub(crate) struct CrossItem {
     pub mine: bool,
 }
 
-pub(crate) const CROSS_CATEGORIES: [&str; 5] = ["All", "Favorites", "Pro players", "Community", "My crosshairs"];
+pub(crate) const CROSS_CATEGORIES: [&str; 2] = ["All", "Favorites"];
 
 pub(crate) enum Modal {
     Confirm { title: String, body: String, ok: String, danger: bool, on_ok: Pending },
@@ -1381,7 +1381,7 @@ impl App {
 
     // ------------------------------------------------------------------ crosshairs
 
-    /// The crosshair cards for the current category and search: the user's own first, then the library.
+    /// The user's own crosshairs for the current category and search (there are no built-in ones).
     pub(crate) fn cross_items(&self) -> Vec<CrossItem> {
         let cx = &self.data.crosshairs;
         let q = self.search.text().trim().to_lowercase();
@@ -1389,21 +1389,9 @@ impl App {
         for c in &cx.custom {
             v.push(CrossItem { key: format!("my:{}", c.id), name: c.name.clone(), sub: "Your crosshair".into(), code: c.code.clone(), mine: true });
         }
-        for p in crate::crosshair::LIBRARY {
-            let sub = match p.kind {
-                crate::crosshair::Kind::Pro if !p.team.is_empty() => format!("Pro player \u{00B7} {}", p.team),
-                crate::crosshair::Kind::Pro => "Pro player".into(),
-                crate::crosshair::Kind::Community => "Community preset".into(),
-            };
-            v.push(CrossItem { key: format!("lib:{}", p.name), name: p.name.into(), sub, code: p.code.into(), mine: false });
-        }
-        let lib_kind = |k: &str| crate::crosshair::LIBRARY.iter().find(|p| format!("lib:{}", p.name) == k).map(|p| p.kind);
         v.retain(|it| {
             let in_cat = match self.cross_cat {
                 1 => cx.favorites.contains(&it.key),
-                2 => lib_kind(&it.key) == Some(crate::crosshair::Kind::Pro),
-                3 => lib_kind(&it.key) == Some(crate::crosshair::Kind::Community),
-                4 => it.mine,
                 _ => true,
             };
             in_cat && (q.is_empty() || it.name.to_lowercase().contains(&q) || it.sub.to_lowercase().contains(&q))

@@ -474,8 +474,7 @@ impl App {
             } else {
                 match self.cross_cat {
                     1 => "No favorites yet. Use the star on a crosshair to keep it here.",
-                    4 => "No crosshairs of your own yet. Use Add to save one from its code.",
-                    _ => "No crosshairs.",
+                    _ => "No crosshairs yet. Use Add to save one from its VALORANT code.",
                 }
             };
             c.text(msg, &self.res.f_body, Rect::new(l, top + 4.0, r, top + 36.0), th::TEXT_MUTED);

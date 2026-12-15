@@ -1,0 +1,88 @@
+[package]
+name = "meeeh"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "meeeh - lightweight native Windows account switcher"
+publish = false
+build = "build.rs"
+
+[features]
+# The original background artwork and app icon are copyrighted. They are embedded only in personal/private
+# builds and are never part of the repository.
+# The default build is the public one. Personal builds: tools\build-release.ps1 (adds personal-background).
+default = []
+personal-background = []
+migrate-tool = []
+# Release signing tool (meeeh-release): key generation, update manifest, signatures. Never shipped.
+release-tools = []
+
+[dependencies]
+windows-numerics = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Networking_WinHttp",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Console",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[[bin]]
+name = "meeeh"
+path = "src/main.rs"
+
+# Development-only tool for the one-time personal migration. Never shipped.
+[[bin]]
+name = "meeeh-migrate"
+path = "src/bin/meeeh-migrate.rs"
+required-features = ["migrate-tool"]
+
+# Development-only release tool: signing key, update manifest and signature. Never shipped.
+[[bin]]
+name = "meeeh-release"
+path = "src/bin/meeeh-release.rs"
+required-features = ["release-tools"]
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+incremental = false

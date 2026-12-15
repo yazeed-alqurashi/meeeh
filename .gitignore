@@ -1,0 +1,30 @@
+# Build output and local working folders
+/target/
+/backups/
+/Distribution/
+*.rar
+__pycache__/
+
+# Release signing key: NEVER commit. It lives only on the maintainer's PC and in the GitHub secret MEEEH_SIGNING_KEY.
+/keys/
+*.key
+
+# Personal, copyrighted artwork: personal builds only, never in the repository or in public releases.
+/background.png
+/design.png
+/meeeh-app-icon.png
+/steam-logo-clean.png
+/assets/background.png
+/assets/meeeh-app-icon.png
+/res/meeeh-personal.ico
+
+# Personal notes, screenshots and one-off tools for the maintainer's own PC
+/docs/
+/tools/merge-real-data.py
+/tools/check-real-path.py
+/tools/make-app-icon.ps1
+/tools/bench.ps1
+/tools/screenshot.ps1
+/tools/zoom.ps1
+/tools/ui-drive.ps1
+/tools/check-clipboard-history.ps1

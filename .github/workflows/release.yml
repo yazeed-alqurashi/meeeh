@@ -1,0 +1,71 @@
+# Builds and signs a meeeh release when a version tag (v1.2.3) is pushed, as a DRAFT: nothing is public and no
+# installed copy updates until the maintainer reviews the draft on GitHub and presses "Publish release".
+# One-time setup: add the repository secret MEEEH_SIGNING_KEY (contents of keys/meeeh-signing.key).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refuse personal artwork
+        shell: pwsh
+        run: |
+          foreach ($f in 'assets/background.png', 'assets/meeeh-app-icon.png', 'res/meeeh-personal.ico') {
+            if (Test-Path $f) { throw "$f must never be in the repository (personal artwork)." }
+          }
+
+      - name: Check version
+        id: v
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          $cargo = ((Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"').Matches[0].Groups[1].Value)
+          if ($tag -ne $cargo) { throw "Tag v$tag does not match Cargo.toml version $cargo." }
+          "version=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Test
+        run: cargo test --release
+
+      - name: Build public meeeh.exe (updates enabled for this repository)
+        env:
+          MEEEH_UPDATE_REPO: ${{ github.repository }}
+        run: cargo build --release --bin meeeh
+
+      - name: Build release tool
+        run: cargo build --release --features release-tools --bin meeeh-release
+
+      - name: Sign
+        shell: pwsh
+        env:
+          MEEEH_SIGNING_KEY: ${{ secrets.MEEEH_SIGNING_KEY }}
+        run: |
+          if (-not $env:MEEEH_SIGNING_KEY) { throw "The MEEEH_SIGNING_KEY secret is not set." }
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item target/release/meeeh.exe out/meeeh.exe
+          target/release/meeeh-release.exe manifest out/meeeh.exe "${{ steps.v.outputs.version }}" out/update.json
+          target/release/meeeh-release.exe sign out/update.json out/update.json.sig
+          target/release/meeeh-release.exe verify out/update.json out/update.json.sig res/update-key.pub
+          if ($LASTEXITCODE -ne 0) { throw "Signature check failed: the secret does not match res/update-key.pub." }
+
+      - name: Source code (GPL-3.0) and checksums
+        shell: pwsh
+        run: |
+          git archive --format=zip --prefix="meeeh-${{ steps.v.outputs.version }}-source/" -o "out/meeeh-${{ steps.v.outputs.version }}-source.zip" HEAD
+          Copy-Item LICENSE out/LICENSE.txt
+          Get-ChildItem out -File | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content -Encoding ascii out/SHA256SUMS.txt
+
+      - name: Create draft release (publish it by hand after review)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" (Get-ChildItem out -File).FullName --title "meeeh ${{ steps.v.outputs.version }}" --generate-notes --draft

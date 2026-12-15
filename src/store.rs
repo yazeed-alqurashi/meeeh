@@ -444,6 +444,34 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A new user starts with no crosshairs: meeeh ships no presets (personal or public build).
+    #[test]
+    fn new_users_start_with_no_crosshairs() {
+        let d = Data::default();
+        assert!(d.crosshairs.custom.is_empty() && d.crosshairs.favorites.is_empty());
+        // A data file from before crosshairs existed also loads with none.
+        let old: Data = serde_json::from_str(r#"{"version":1,"settings":{}}"#).unwrap();
+        assert!(old.crosshairs.custom.is_empty());
+    }
+
+    /// The user's own crosshairs and favourites survive saving and loading (as across an update).
+    #[test]
+    fn user_crosshairs_survive_save_and_reload() {
+        let _g = crate::util::TEST_ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("meeeh-cross-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::env::set_var("MEEEH_DATA_DIR", &dir);
+        let mut d = Data::default();
+        d.crosshairs.custom.push(CustomCrosshair { id: "a1".into(), name: "Mine".into(), code: "0;P;c;5;h;0;0l;4;0o;2;0a;1;1b;0".into() });
+        d.crosshairs.favorites = vec!["my:a1".into(), "lib:Removed".into()];
+        save(&d).unwrap();
+        let (back, _) = load();
+        assert_eq!(back.crosshairs.custom, d.crosshairs.custom);
+        assert_eq!(back.crosshairs.favorites, ["my:a1"], "favourites point only at the user's own crosshairs");
+        std::env::remove_var("MEEEH_DATA_DIR");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn duplicates_are_prevented() {
         let mut p = PlatformData::default();
